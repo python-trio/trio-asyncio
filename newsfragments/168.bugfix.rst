@@ -1,0 +1,2 @@
+An asyncio context manager adapted with ``aio_as_trio`` now starts its exit
+coroutine when its Trio scope is cancelled, so it can run cancellation cleanup.

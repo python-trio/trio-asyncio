@@ -90,6 +90,29 @@ class SomeThing:
 
 class TestAdapt(aiotest.TestCase):
     @pytest.mark.trio
+    async def test_asyncio_context_cleans_up_after_trio_cancellation(self, loop):
+        class Resource:
+            closed = False
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, exc_type, exc, traceback):
+                try:
+                    await asyncio.get_running_loop().create_future()
+                finally:
+                    self.closed = True
+
+        resource = Resource()
+        with trio.CancelScope() as scope:
+            async with aio_as_trio(resource, loop=loop):
+                scope.cancel()
+                await trio.sleep_forever()
+
+        assert scope.cancelled_caught
+        assert resource.closed
+
+    @pytest.mark.trio
     async def test_asyncio_trio_adapted(self, loop):
         """Call asyncio from trio"""
 

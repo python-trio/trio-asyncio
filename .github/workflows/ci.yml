@@ -47,11 +47,11 @@ jobs:
   Ubuntu:
     name: 'Ubuntu (${{ matrix.python }}${{ matrix.extra_name }})'
     timeout-minutes: 20
-    runs-on: 'ubuntu-latest'
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        python: ['pypy-3.9', '3.9', '3.10', '3.11', '3.12', '3.13', 'pypy-3.9-nightly']
+        python: ['pypy-3.9', '3.9', '3.10', '3.11', '3.12', '3.13']
         check_formatting: ['0']
         extra_name: ['']
         include:
@@ -98,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.9', '3.10', '3.11', '3.12', '3.13', 'pypy-3.9-nightly']
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13', 'pypy-3.9']
     steps:
       - name: Checkout
         uses: actions/checkout@v3
