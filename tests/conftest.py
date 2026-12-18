@@ -235,6 +235,19 @@ else:
                 may_be_absent=True,
             )
 
+        if sys.platform == "linux" and sys.version_info[:2] in ((3, 11), (3, 12)):
+            # These CPython fixtures leave two SSLProtocol transports open.
+            # Keep the hostname assertions and scope the warning to this test.
+            mark(
+                pytest.mark.filterwarnings(
+                    r"ignore:Exception ignored in.*_SSLProtocolTransport\.__del__"
+                    r":pytest.PytestUnraisableExceptionWarning"
+                ),
+                "test_sslproto.py::SslProtoHandshakeTests::"
+                "test_check_hostname_requires_server_hostname",
+                may_be_absent=True,
+            )
+
         if sys.version_info >= (3, 12):
             # These tests assume asyncio.sleep(0) is sufficient to run all pending tasks
             xfail(
