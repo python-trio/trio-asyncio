@@ -59,7 +59,7 @@ else:
             return None
         else:
             return "/Python-{}.{}/test_asyncio/{}".format(
-                *sys.version_info[:2], relpath
+                *sys.version_info[:2], relpath.as_posix()
             )
 
     # A pytest.Module that will only collect unittest.TestCase
@@ -76,12 +76,15 @@ else:
         def collect(self):
             for node in super().collect():
                 if isinstance(node, pytest.Package):
-                    node.__class__ = UnittestOnlyPackage
+                    cls = UnittestOnlyPackage
                 elif isinstance(node, pytest.Module):
-                    node.__class__ = UnittestOnlyModule
-                node._nodeid = node._nodeid.replace("/__init__.py::", "/")
-                node._nodeid = node._nodeid.replace("/.::", "/")
-                yield node
+                    cls = UnittestOnlyModule
+                else:
+                    yield node
+                    continue
+                yield cls.from_parent(
+                    node.parent, path=node.path, nodeid=aio_test_nodeid(node.path)
+                )
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_collect_directory(path, parent):
@@ -91,10 +94,9 @@ else:
         expected = os.path.realpath(os.path.dirname(python.__file__))
         if candidate == expected:
             fwd_path = Path(os.path.dirname(test_asyncio.__file__))
-            node = UnittestOnlyPackage.from_parent(parent, path=fwd_path)
-            # This keeps all test names from showing as "."
-            node._nodeid = aio_test_nodeid(fwd_path)
-            return node
+            return UnittestOnlyPackage.from_parent(
+                parent, path=fwd_path, nodeid=aio_test_nodeid(fwd_path)
+            )
 
     def pytest_collection_modifyitems(items):
         by_id = {item.nodeid: item for item in items}
