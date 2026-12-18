@@ -265,7 +265,7 @@ class BaseTrioEventLoop(asyncio.SelectorEventLoop):
     run_aio_future = staticmethod(run_aio_future)
 
     # A coroutine (usually) does.
-    async def run_aio_coroutine(self, coro):
+    async def run_aio_coroutine(self, coro, *, _defer_cancel=False):
         """Schedule an asyncio-flavored coroutine for execution on this loop
         by wrapping it in an `asyncio.Task`. Wait for it to complete,
         then return or raise its result.
@@ -288,7 +288,7 @@ class BaseTrioEventLoop(asyncio.SelectorEventLoop):
         except BaseException:
             coro.close()  # avoid unawaited coroutine error
             raise
-        return await run_aio_future(fut)
+        return await run_aio_future(fut, _defer_cancel=_defer_cancel)
 
     def trio_as_future(self, proc, *args):
         """Start a new Trio task to run ``await proc(*args)`` asynchronously.

@@ -7,7 +7,7 @@ import sys
 import outcome
 
 
-async def run_aio_future(future):
+async def run_aio_future(future, *, _defer_cancel=False):
     """Wait for an asyncio-flavored future to become done, then return
     or raise its result.
 
@@ -34,8 +34,12 @@ async def run_aio_future(future):
         # Save the cancel-raising function
         nonlocal raise_cancel
         raise_cancel = raise_cancel_arg
-        # Attempt to cancel our future
-        future.cancel()
+        if _defer_cancel:
+            # The task's first step is already queued. Let it start before
+            # delivering cancellation so an exit coroutine can enter cleanup.
+            future.get_loop().call_soon(future.cancel)
+        else:
+            future.cancel()
         # Keep waiting
         return trio.lowlevel.Abort.FAILED
 

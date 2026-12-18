@@ -75,7 +75,7 @@ class Asyncio_Trio_Wrapper:
 
     def __aexit__(self, *tb):
         f = self.proc.__aexit__(*tb)
-        return self.loop.run_aio_coroutine(f)
+        return self.loop.run_aio_coroutine(f, _defer_cancel=True)
 
     def __aiter__(self):
         proc_iter = getattr(self.proc, "__aiter__", None)
