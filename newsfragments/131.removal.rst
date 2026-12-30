@@ -1,0 +1,3 @@
+Remove the deprecated ``pytest-runner`` integration and legacy ``setup.py``
+test dependency metadata. Install test dependencies through the project's
+test requirements instead.
